@@ -14,10 +14,15 @@ jobs:
       - name: Install Buildozer dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
+          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev aidl
           pip install --upgrade buildozer cython==0.29.36 virtualenv
-      - name: Build APK
-        run: yes | buildozer -v android debug
+      - name: Install Android Build-Tools & Build APK
+        run: |
+          yes | buildozer -v android debug || true
+          SDK_MGR=$(find ~/.buildozer -name "sdkmanager" | head -n 1)
+          SDK_ROOT=$(dirname $(dirname $(dirname "$SDK_MGR")))
+          yes | "$SDK_MGR" --sdk_root="$SDK_ROOT" "build-tools;34.0.0" "platforms;android-33"
+          yes | buildozer -v android debug
       - uses: actions/upload-artifact@v4
         with:
           name: MacSnow-Samsung-APK
